@@ -11,7 +11,7 @@ ESP へコピーした内容は `improved/` と同一。ESP 自体はこのリ�
 
 ## プレビュー（実機に近いFHD近似レンダー）
 
-rEFInd 0.14.2 のレイアウト定数とQEMU検証をもとに、実機写真と同じエントリ順（Windows / pf / linux / LTS）、現在の4+4件構成、1 GiB ESP、timeout 5 で合成した1920×1080の近似画像。QEMU検証用の `timeout 999` や `159 MiB FAT volume`、QEMUだけに出る5件目は除いている。実機撮影ではない。
+rEFInd 0.14.2 のレイアウト定数とQEMU検証をもとに、実機写真と同じエントリ順（Windows / pf / linux / LTS）、現在の4+4件構成、timeout 5 で合成した1920×1080の近似画像。実機のESP容量は1 GiBだが、選択名はポインタ有効時の起動直後仕様で非表示なため画像には出ない。QEMU検証用の `timeout 999` や `159 MiB FAT volume`、QEMUだけに出る5件目は除いている。実機撮影ではない。
 
 [![適用済みA1の実機近似FHDレンダー（1600x900）](final-renders/a1_readable.jpg)](final-renders/a1-realistic-fhd.png)
 

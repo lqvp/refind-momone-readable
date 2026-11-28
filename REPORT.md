@@ -131,7 +131,7 @@ READMEのプレビューを、従来の2560×1440シミュレータ画像から�
 - 解像度: 1920×1080。rEFIndは `HIDPI_MIN=1921` 未満なので小さい埋め込みフォント（8×14セル、Liberation Mono Regular相当）を使う
 - OS行: 実機写真と同じ Windows / pf / linux / LTS の4件。fallback unknown entryは `dont_scan_files` 適用後なので出さない
 - ツール行: shutdown / reboot / firmware / exit の4件。Arch版rEFIndの既定ツール残留は12項 `showtools` で消えた前提
-- ESP表記: 実機は1,073,741,824 bytesなので `1 GiB FAT volume`。QEMU検証イメージの `159 MiB FAT volume` は使わない
+- ESP容量: 実機は1,073,741,824 bytesなので `1 GiB FAT volume` と呼ばれる。ただし選択名はポインタ有効時の起動直後には出ないため画像には表示されない。QEMU検証イメージの `159 MiB FAT volume` は使わない
 - timeout: 実機設定の `5`。QEMU検証用の `999` は使わない
 - Windowsアイコン: `bootmgfw.efi` のヒントが `win8` になるため、テーマの `os_windows.png` ではなくrEFInd既定アイコンの `os_win8.png` が実際には使われる。入力は `base-icons/os_win8.png` に保存した。このファイルは rEFInd 0.14.2 同梱版の複製で、AwOken 2.5 `live1.png` 由来。作者は Alessandro Roncone (alecive)、ライセンスは CC BY-SA 3.0 である
 - 選択帯・選択エントリ名・マウスカーソル: 実機写真/QEMUともポインタ有効時の起動直後の見た目に合わせて描いていない
