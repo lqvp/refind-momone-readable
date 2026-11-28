@@ -54,4 +54,5 @@ ESP への書き込みは行わない。再起動もしない。
 ## 注意
 
 - 背景は桃寝ちのい（Momone Chinoi）の二次創作素材。商用利用や再配布の権利はない
+- `base-icons/os_win8.png` は rEFInd 0.14.2 同梱アイコンの複製で、AwOken 2.5 `live1.png` 由来。作者は Alessandro Roncone (alecive)、ライセンスは [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)（出典: rEFInd `icons/README` / [AwOken](http://alecive.deviantart.com/art/AwOken-163570862)）
 - rEFInd の標準では選択名は長さに応じた縮小描画がない。長いエントリ名は再現と実機で見え方が異なる

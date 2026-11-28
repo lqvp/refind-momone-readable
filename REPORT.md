@@ -133,7 +133,7 @@ READMEのプレビューを、従来の2560×1440シミュレータ画像から�
 - ツール行: shutdown / reboot / firmware / exit の4件。Arch版rEFIndの既定ツール残留は12項 `showtools` で消えた前提
 - ESP表記: 実機は1,073,741,824 bytesなので `1 GiB FAT volume`。QEMU検証イメージの `159 MiB FAT volume` は使わない
 - timeout: 実機設定の `5`。QEMU検証用の `999` は使わない
-- Windowsアイコン: `bootmgfw.efi` のヒントが `win8` になるため、テーマの `os_windows.png` ではなくrEFInd既定アイコンの `os_win8.png` が実際には使われる。入力は `base-icons/os_win8.png` に保存した
+- Windowsアイコン: `bootmgfw.efi` のヒントが `win8` になるため、テーマの `os_windows.png` ではなくrEFInd既定アイコンの `os_win8.png` が実際には使われる。入力は `base-icons/os_win8.png` に保存した。このファイルは rEFInd 0.14.2 同梱版の複製で、AwOken 2.5 `live1.png` 由来。作者は Alessandro Roncone (alecive)、ライセンスは CC BY-SA 3.0 である
 - 選択帯・選択エントリ名・マウスカーソル: 実機写真/QEMUともポインタ有効時の起動直後の見た目に合わせて描いていない
 
 ### 1920×1080での座標
