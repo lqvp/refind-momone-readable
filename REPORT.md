@@ -108,6 +108,48 @@ A1 を `MomoneChinoi-readable` として `/boot` の ESP に適用した。`refi
 
 ブラーとパネルは背景画像へ焼き込む方式である。実機のrEFIndは選択名のフォントを自動で縮小しないため、長いエントリ名の表示は再現と異なる可能性がある。
 
+## 実機確認で判明した問題と回避策（2026-11-29）
+
+実機写真では、パネルからアイコンがはみ出し、下段の shutdown / reboot / firmware が重複していた。原因はテーマではなく rEFInd 側のエントリだった。
+
+- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + D5F5BA1A-272A-4E38-83D5-C12F91017B44:/EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。volume指定がないとUSBインストーラーなど他ボリュームの同パスまで隠れるため、ESPのPARTUUIDで限定している。rEFInd 0.14.2の `lib.c` ではvolume指定を `IsGuid()` 判定後に `Volume->PartGuid` と比較し、パスとファイル名はvolumeとは独立に照合するため、PARTUUIDが異なるボリューム上の同パスは除外対象にならない。GPT multi-volumeでのQEMU再確認と実機再起動確認はまだ行っていない。
+- Archパッケージ `refind 0.14.2-3` では、短い `showtools` が既定リストを前から上書きするだけで、残りの既定ツール（about / shutdown / reboot / firmware）が残る動作をQEMUで再現確認した。`showtools` の先頭12項を、必要な4項と未導入のファイル依存ツールで埋めると、shutdown / reboot / firmware / exit だけになることをQEMUで確認した。実機側も2026-11-29 04:37 JSTにPARTUUID限定形式へ更新済みで、更新前は `/boot/EFI/refind/refind.conf.bak-20261129-043730` にある。テーマ本体と3種の `vmlinuz-linux*.png` は実機ESPとrepoの `improved/` でSHA-256一致を確認した。ローダーと同じ場所から読まれるESPルート側 `/boot/vmlinuz-linux*.png` も2026-11-29 04:40 JSTに配置し、同じSHA-256一致を確認した。
+- `scan_delay` は重複の原因ではなかった。実験のため一時無効化したが実機設定は元の `scan_delay 5` に戻している。
+
+QEMU再現では下段が shutdown / reboot / firmware / exit の4件だけになった。QEMUでは `/EFI/BOOT` から起動する関係で `/EFI/refind/refind_x64.efi` が5件目に出るが、これは実機ではrEFInd自身として除外される再現環境固有の差分である。fallback用の第2ディスクは `dont_scan_files` で隠れ、5件目が1件だけであることも確認した。この再現用の5件目をイメージから除くと、OS行はWindows + 3カーネルの4件となり、128pxアイコンのままパネル内に収まることを確認した。
+
+適用した設定例は `improved/refind.conf-workaround.conf` にある。実機の `/boot/EFI/refind/refind.conf` には同じ内容を適用済みで、変更前は `/boot/EFI/refind/refind.conf.bak-20261129-022140` にある。実機での再起動確認はまだ行っていない。
+
+## 実機近似FHDレンダー（2026-11-29）
+
+READMEのプレビューを、従来の2560×1440シミュレータ画像から、現在の実機構成に近い1920×1080近似画像へ差し替えた。生成スクリプトは `render_realfhd.py`、出力は `final-renders/a1-realistic-fhd.png`（1920×1080 PNG）と `final-renders/a1_readable.jpg`（README表示用1600×900 JPEG）である。
+
+これは実機撮影でもQEMUキャプチャでもない。rEFInd 0.14.2のレイアウト定数とQEMU検証で確認した表示を使い、QEMU検証用の差分を除いて合成している。
+
+### レンダー条件
+
+- 解像度: 1920×1080。rEFIndは `HIDPI_MIN=1921` 未満なので小さい埋め込みフォント（8×14セル、Liberation Mono Regular相当）を使う
+- OS行: 実機写真と同じ Windows / pf / linux / LTS の4件。fallback unknown entryは `dont_scan_files` 適用後なので出さない
+- ツール行: shutdown / reboot / firmware / exit の4件。Arch版rEFIndの既定ツール残留は12項 `showtools` で消えた前提
+- ESP容量: 実機は1,073,741,824 bytesなので `1 GiB FAT volume` と呼ばれる。ただし選択名はポインタ有効時の起動直後には出ないため画像には表示されない。QEMU検証イメージの `159 MiB FAT volume` は使わない
+- timeout: 実機設定の `5`。QEMU検証用の `999` は使わない
+- Windowsアイコン: `bootmgfw.efi` のヒントが `win8` になるため、テーマの `os_windows.png` ではなくrEFInd既定アイコンの `os_win8.png` が実際には使われる。入力は `base-icons/os_win8.png` に保存した。このファイルは rEFInd 0.14.2 同梱版の複製で、AwOken 2.5 `live1.png` 由来。作者は Alessandro Roncone (alecive)、ライセンスは CC BY-SA 3.0 である
+- 選択帯・選択エントリ名・マウスカーソル: 実機写真/QEMUともポインタ有効時の起動直後の見た目に合わせて描いていない
+
+### 1920×1080での座標
+
+| 要素 | 座標 / 寸法 |
+|---|---|
+| OSタイル | 144×144、Y=468、X=660 / 812 / 964 / 1116 |
+| OSアイコン | 128×128をタイル中央へ配置、バッジはタイル内X+96/Y+96 |
+| ツールタイル | 85×85、Y=628、X=778 / 871 / 964 / 1057 |
+| ツールアイコン | 64×64をタイル中央へ配置 |
+| 選択エントリ名 | Y=729だが、ポインタ有効時の起動直後は非表示 |
+| timeout表示 | Y=747、8pxセルで中央寄せ |
+| ヒント1/2 | Y=1038 / 1052、8pxセルで中央寄せ |
+
+この座標ではOS行のタイル範囲はX=660..1260、フロストパネルは2560×1440原寸の `(840,600)-(1720,980)` を0.75倍したX=630..1290/Y=450..735なので、4件構成なら左右ともパネル内に収まる。前回QEMU画像でWindowsと右端がはみ出していたのは、QEMUだけに出る5件目 `/EFI/refind/refind_x64.efi` を含んでいたためである。
+
 ## 作業上の記録
 
 - 画像審査用のサブエージェントは、プロバイダー側の予算・レート制限で繰り返し失敗した。以後はサブエージェントを増やさず、画像 API を逐次実行に切り替えた

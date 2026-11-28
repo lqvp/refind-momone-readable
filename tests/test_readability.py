@@ -148,5 +148,26 @@ class SimulatorIntegrationTests(unittest.TestCase):
             self.assertTrue((ROOT / "improved/icons" / name).is_file(), name)
 
 
+class RealisticFhdRenderTests(unittest.TestCase):
+    def test_fhd_layout_matches_refind_main_menu_constants(self):
+        spec = importlib.util.spec_from_file_location("render_realfhd", ROOT / "render_realfhd.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        self.assertEqual((module.BIG_TILE, module.SMALL_TILE), (144, 85))
+        self.assertEqual((module.ROW0_Y, module.ROW1_Y, module.TEXT_Y), (468, 628, 729))
+        self.assertEqual(module.row_x(module.BIG_TILE, 4), (660, 812, 964, 1116))
+        self.assertEqual(module.row_x(module.SMALL_TILE, 4), (778, 871, 964, 1057))
+
+    def test_fhd_renderer_outputs_expected_dimensions(self):
+        spec = importlib.util.spec_from_file_location("render_realfhd", ROOT / "render_realfhd.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        rendered = module.render()
+        self.assertEqual(rendered.size, (1920, 1080))
+        self.assertTrue((ROOT / "base-icons/os_win8.png").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
