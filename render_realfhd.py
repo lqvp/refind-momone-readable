@@ -45,7 +45,6 @@ TOOL_ICONS = (
     "func_firmware.png",
     "func_exit.png",
 )
-SELECTED_TITLE = "Boot vmlinuz-linux-pf from 1 GiB FAT volume"
 TIMEOUT_TEXT = "Automatic boot in 5 seconds"
 HINT1 = "Use arrow keys to move cursor; Enter to boot;"
 HINT2 = "Insert, Tab, or F2 for more options; Esc or Backspace to refresh"
@@ -104,7 +103,6 @@ def render() -> Image.Image:
     for name, x in zip(TOOL_ICONS, row_x(SMALL_TILE, len(TOOL_ICONS)), strict=True):
         draw_entry(canvas, load_icon(name, SMALL_ICON_SIZE), x, ROW1_Y, SMALL_TILE, None)
 
-    draw_refind_text(canvas, SELECTED_TITLE, TEXT_Y)
     draw_refind_text(canvas, TIMEOUT_TEXT, TEXT_Y + FONT_HEIGHT + 4)
     draw_refind_text(canvas, HINT1, HEIGHT - FONT_HEIGHT * 3)
     draw_refind_text(canvas, HINT2, HEIGHT - FONT_HEIGHT * 2)
