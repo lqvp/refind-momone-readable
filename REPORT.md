@@ -108,6 +108,18 @@ A1 を `MomoneChinoi-readable` として `/boot` の ESP に適用した。`refi
 
 ブラーとパネルは背景画像へ焼き込む方式である。実機のrEFIndは選択名のフォントを自動で縮小しないため、長いエントリ名の表示は再現と異なる可能性がある。
 
+## 実機確認で判明した問題と回避策（2026-11-29）
+
+実機写真では、パネルからアイコンがはみ出し、下段の shutdown / reboot / firmware が重複していた。原因はテーマではなく rEFInd 側のエントリだった。
+
+- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。
+- Archパッケージ `refind 0.14.2-3` では、短い `showtools` が既定リストを前から上書きするだけで、残りの既定ツール（about / shutdown / reboot / firmware）が残る動作をQEMUで再現確認した。`showtools` の先頭12項を、必要な4項と未導入のファイル依存ツールで埋めると、shutdown / reboot / firmware / exit だけになることをQEMUで確認した。
+- `scan_delay` は重複の原因ではなかった。実験のため一時無効化したが実機設定は元の `scan_delay 5` に戻している。
+
+QEMU再現では下段が shutdown / reboot / firmware / exit の4件だけになった。QEMUでは `/EFI/BOOT` から起動する関係で `/EFI/refind/refind_x64.efi` が5件目に出るが、これは実機ではrEFInd自身として除外される再現環境固有の差分である。fallback用の第2ディスクは `dont_scan_files` で隠れ、5件目が1件だけであることも確認した。
+
+適用した設定例は `improved/refind.conf-workaround.conf` にある。実機の `/boot/EFI/refind/refind.conf` には同じ内容を適用済みで、変更前は `/boot/EFI/refind/refind.conf.bak-20261129-022140` にある。実機での再起動確認はまだ行っていない。
+
 ## 作業上の記録
 
 - 画像審査用のサブエージェントは、プロバイダー側の予算・レート制限で繰り返し失敗した。以後はサブエージェントを増やさず、画像 API を逐次実行に切り替えた

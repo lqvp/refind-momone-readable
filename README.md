@@ -7,7 +7,7 @@ rEFInd 0.14.2 のブートメニューを、画像の右側の白い余白に寄
 - 適用済み **A1** テーマ一式 `improved/`（`background.png` にブラーとフロストパネルを合成済み、`icons/` は全アイコンにカーネル名ラベル付き）
 - 再現用のシミュレータとテスト、座標仕様と評価の全記録（`REPORT.md` / `DESIGN-readability.md`）
 
-ESP へコピーした内容は `improved/` と同一。ESP 自体はこのリポジトリの外にあり、再起動・実機確認はまだ行っていない。
+ESP へコピーした内容は `improved/` と同一。ESP 自体はこのリポジトリの外にある。実機確認で判明した rEFInd 側のエントリ重複への設定回避策は `improved/refind.conf-workaround.conf` に記録している。
 
 ## プレビュー（実機ではなく、rEFIndの座標仕様による再現レンダー）
 
@@ -30,6 +30,7 @@ ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイ�
 - `refind.conf`: `include themes/MomoneChinoi-readable/theme.conf`
 - `themes/MomoneChinoi-readable/`: A1 背景とラベル入りアイコン
 - `vmlinuz-linux.png` / `vmlinuz-linux-lts.png` / `vmlinuz-linux-pf.png`: カーネル名入りに差し替え
+- `refind.conf`: fallback loader を `dont_scan_files + EFI/BOOT/BOOTX64.EFI` で除外し、`showtools` はArch版rEFIndの既定ツール残留を避ける12項形式に調整済み
 
 ## ディレクトリ
 
@@ -40,6 +41,7 @@ ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイ�
 | `improved/` | 適用済み A1 テーマの一式（ESP へコピーした内容） |
 | `base-icons/` | ESP 変更前の原版アイコン。再現の基準 |
 | `tests/test_readability.py` | 再現の座標・バリアント・既存出力の回帰を検査するテスト |
+| `improved/refind.conf-workaround.conf` | 実機で確認した未知OSエントリとツール重複への `refind.conf` 側の回避策 |
 | `final-renders/` | 従来AとA1/A2/A3の比較シートと推奨案レンダー |
 | `REPORT.md` | 候補収集・座標仕様・評価の全記録 |
 | `DESIGN-readability.md` | 可読性改善の設計（A1 採用の経緯） |
