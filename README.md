@@ -9,19 +9,13 @@ rEFInd 0.14.2 のブートメニューを、画像の右側の白い余白に寄
 
 ESP へコピーした内容は `improved/` と同一。ESP 自体はこのリポジトリの外にある。実機確認で判明した rEFInd 側のエントリ重複への設定回避策は `improved/refind.conf-workaround.conf` に記録している。
 
-## プレビュー（実機ではなく、rEFIndの座標仕様による再現レンダー）
+## プレビュー（実機に近いFHD近似レンダー）
 
-従来のAと、実装した x カーネル別アイコン + フロストパネルの A1/A2/A3 の比較。
+rEFInd 0.14.2 のレイアウト定数とQEMU検証をもとに、実機写真と同じエントリ順（Windows / pf / linux / LTS）、現在の4+4件構成、1 GiB ESP、timeout 5 で合成した1920×1080の近似画像。QEMU検証用の `timeout 999` や `159 MiB FAT volume`、QEMUだけに出る5件目は除いている。実機撮影ではない。
 
-![従来AとA1/A2/A3の比較](final-renders/comparison-readable.jpg)
+[![適用済みA1の実機近似FHDレンダー（1600x900）](final-renders/a1_readable.jpg)](final-renders/a1-realistic-fhd.png)
 
-適用済み A1 の 2560×1440 背景（パネルとブラーを書き込んだ実適用ファイルの再現）。
-
-![適用済みA1の再現（1600x900）](final-renders/a1_readable.jpg)
-
-従来の候補A（だめいぬ XFD）と、画像生成の比較の様子。
-
-![従来の候補Aとの比較](final-renders/comparison.jpg)
+従来の候補比較シートは `final-renders/` と `REPORT.md` に残している。
 
 ## 適用状態（ESP `/boot/EFI/refind/`）
 
@@ -37,12 +31,13 @@ ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイ�
 | パス | 内容 |
 |---|---|
 | `simulate_refind.py` | 背景画像に rEFInd メニューを重ねて再現レンダーする CLI |
+| `render_realfhd.py` | 現在の実機構成に近い1920×1080近似レンダーを生成する CLI |
 | `readability_assets.py` | カーネル名アイコンの生成・背景のブラー/パネル効果 |
 | `improved/` | 適用済み A1 テーマの一式（ESP へコピーした内容） |
 | `base-icons/` | ESP 変更前の原版アイコン。再現の基準 |
 | `tests/test_readability.py` | 再現の座標・バリアント・既存出力の回帰を検査するテスト |
 | `improved/refind.conf-workaround.conf` | 実機で確認した未知OSエントリとツール重複への `refind.conf` 側の回避策 |
-| `final-renders/` | 従来AとA1/A2/A3の比較シートと推奨案レンダー |
+| `final-renders/` | 実機近似FHDレンダー、従来AとA1/A2/A3の比較シート |
 | `REPORT.md` | 候補収集・座標仕様・評価の全記録 |
 | `DESIGN-readability.md` | 可読性改善の設計（A1 採用の経緯） |
 

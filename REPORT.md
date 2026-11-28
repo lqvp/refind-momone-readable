@@ -120,6 +120,36 @@ QEMU再現では下段が shutdown / reboot / firmware / exit の4件だけに�
 
 適用した設定例は `improved/refind.conf-workaround.conf` にある。実機の `/boot/EFI/refind/refind.conf` には同じ内容を適用済みで、変更前は `/boot/EFI/refind/refind.conf.bak-20261129-022140` にある。実機での再起動確認はまだ行っていない。
 
+## 実機近似FHDレンダー（2026-11-29）
+
+READMEのプレビューを、従来の2560×1440シミュレータ画像から、現在の実機構成に近い1920×1080近似画像へ差し替えた。生成スクリプトは `render_realfhd.py`、出力は `final-renders/a1-realistic-fhd.png`（1920×1080 PNG）と `final-renders/a1_readable.jpg`（README表示用1600×900 JPEG）である。
+
+これは実機撮影でもQEMUキャプチャでもない。rEFInd 0.14.2のレイアウト定数とQEMU検証で確認した表示を使い、QEMU検証用の差分を除いて合成している。
+
+### レンダー条件
+
+- 解像度: 1920×1080。rEFIndは `HIDPI_MIN=1921` 未満なので小さい埋め込みフォント（8×14セル、Liberation Mono Regular相当）を使う
+- OS行: 実機写真と同じ Windows / pf / linux / LTS の4件。fallback unknown entryは `dont_scan_files` 適用後なので出さない
+- ツール行: shutdown / reboot / firmware / exit の4件。Arch版rEFIndの既定ツール残留は12項 `showtools` で消えた前提
+- ESP表記: 実機は1,073,741,824 bytesなので `1 GiB FAT volume`。QEMU検証イメージの `159 MiB FAT volume` は使わない
+- timeout: 実機設定の `5`。QEMU検証用の `999` は使わない
+- Windowsアイコン: `bootmgfw.efi` のヒントが `win8` になるため、テーマの `os_windows.png` ではなくrEFInd既定アイコンの `os_win8.png` が実際には使われる。入力は `base-icons/os_win8.png` に保存した
+- 選択帯とマウスカーソル: 実機写真/QEMUともポインタ有効時の見た目に合わせて描いていない
+
+### 1920×1080での座標
+
+| 要素 | 座標 / 寸法 |
+|---|---|
+| OSタイル | 144×144、Y=468、X=660 / 812 / 964 / 1116 |
+| OSアイコン | 128×128をタイル中央へ配置、バッジはタイル内X+96/Y+96 |
+| ツールタイル | 85×85、Y=628、X=778 / 871 / 964 / 1057 |
+| ツールアイコン | 64×64をタイル中央へ配置 |
+| 選択エントリ名 | Y=729、8pxセルで中央寄せ |
+| timeout表示 | Y=747、8pxセルで中央寄せ |
+| ヒント1/2 | Y=1038 / 1052、8pxセルで中央寄せ |
+
+この座標ではOS行のタイル範囲はX=660..1260、フロストパネルは2560×1440原寸の `(840,600)-(1720,980)` を0.75倍したX=630..1290/Y=450..735なので、4件構成なら左右ともパネル内に収まる。前回QEMU画像でWindowsと右端がはみ出していたのは、QEMUだけに出る5件目 `/EFI/refind/refind_x64.efi` を含んでいたためである。
+
 ## 作業上の記録
 
 - 画像審査用のサブエージェントは、プロバイダー側の予算・レート制限で繰り返し失敗した。以後はサブエージェントを増やさず、画像 API を逐次実行に切り替えた
