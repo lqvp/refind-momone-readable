@@ -19,7 +19,7 @@ rEFInd 0.14.2 のレイアウト定数とQEMU検証をもとに、実機写真�
 
 ## 適用状態（ESP `/boot/EFI/refind/`）
 
-ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイルは `/boot/EFI/refind/backups/20261121-182453/` にある。再起動しての実機確認はまだ行っていない。
+ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイルは `/boot/EFI/refind/backups/20261121-182453/` にある。実機写真での問題確認とQEMU検証は済んでいるが、回避策適用後の実機再起動確認はまだ行っていない。
 
 - `refind.conf`: `include themes/MomoneChinoi-readable/theme.conf`
 - `themes/MomoneChinoi-readable/`: A1 背景とラベル入りアイコン
