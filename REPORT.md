@@ -112,7 +112,7 @@ A1 を `MomoneChinoi-readable` として `/boot` の ESP に適用した。`refi
 
 実機写真では、パネルからアイコンがはみ出し、下段の shutdown / reboot / firmware が重複していた。原因はテーマではなく rEFInd 側のエントリだった。
 
-- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + D5F5BA1A-272A-4E38-83D5-C12F91017B44:/EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。volume指定がないとUSBインストーラーなど他ボリュームの同パスまで隠れるため、ESPのPARTUUIDで限定している。
+- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + D5F5BA1A-272A-4E38-83D5-C12F91017B44:/EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。volume指定がないとUSBインストーラーなど他ボリュームの同パスまで隠れるため、ESPのPARTUUIDで限定している。rEFInd 0.14.2の `lib.c` ではvolume指定を `IsGuid()` 判定後に `Volume->PartGuid` と比較し、パスとファイル名はvolumeとは独立に照合するため、PARTUUIDが異なるボリューム上の同パスは除外対象にならない。GPT multi-volumeでのQEMU再確認と実機再起動確認はまだ行っていない。
 - Archパッケージ `refind 0.14.2-3` では、短い `showtools` が既定リストを前から上書きするだけで、残りの既定ツール（about / shutdown / reboot / firmware）が残る動作をQEMUで再現確認した。`showtools` の先頭12項を、必要な4項と未導入のファイル依存ツールで埋めると、shutdown / reboot / firmware / exit だけになることをQEMUで確認した。実機側も2026-11-29 04:37 JSTにPARTUUID限定形式へ更新済みで、更新前は `/boot/EFI/refind/refind.conf.bak-20261129-043730` にある。テーマ本体と3種の `vmlinuz-linux*.png` は実機ESPとrepoの `improved/` でSHA-256一致を確認した。ローダーと同じ場所から読まれるESPルート側 `/boot/vmlinuz-linux*.png` も2026-11-29 04:40 JSTに配置し、同じSHA-256一致を確認した。
 - `scan_delay` は重複の原因ではなかった。実験のため一時無効化したが実機設定は元の `scan_delay 5` に戻している。
 
