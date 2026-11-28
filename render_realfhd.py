@@ -23,7 +23,12 @@ ROW1_Y = ROW0_Y + BIG_TILE + TILE_YSPACING
 TEXT_Y = ROW1_Y + SMALL_TILE + TILE_YSPACING
 FONT_CELL_WIDTH = 8
 FONT_HEIGHT = 14
-FONT_PATH = Path("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf")
+FONT_CANDIDATES = (
+    Path("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf"),
+    Path("/usr/share/fonts/TTF/LiberationMono-Regular.ttf"),
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
+    Path("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
+)
 RESAMPLING = Image.Resampling.LANCZOS
 
 # Entry order observed in the real-machine photograph, with the unintended
@@ -70,6 +75,13 @@ def mono_text_width(text: str) -> int:
     return len(text) * FONT_CELL_WIDTH
 
 
+def load_refind_font() -> ImageFont.ImageFont:
+    for path in FONT_CANDIDATES:
+        if path.is_file():
+            return ImageFont.truetype(str(path), 14)
+    return ImageFont.load_default()
+
+
 def draw_refind_text(canvas: Image.Image, text: str, y: int) -> None:
     """Approximate rEFInd's 8x14 Liberation Mono cell font at widths below 1921."""
     x = (WIDTH - mono_text_width(text)) // 2
@@ -77,7 +89,7 @@ def draw_refind_text(canvas: Image.Image, text: str, y: int) -> None:
     brightness = sum(ImageStat.Stat(strip).mean) / 3
     color = (255, 255, 255, 255) if brightness < 128 else (0, 0, 0, 255)
     draw = ImageDraw.Draw(canvas)
-    font = ImageFont.truetype(str(FONT_PATH), 14)
+    font = load_refind_font()
     for index, char in enumerate(text):
         draw.text((x + index * FONT_CELL_WIDTH, y), char, font=font, fill=color)
 
