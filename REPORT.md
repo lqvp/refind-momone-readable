@@ -112,8 +112,8 @@ A1 を `MomoneChinoi-readable` として `/boot` の ESP に適用した。`refi
 
 実機写真では、パネルからアイコンがはみ出し、下段の shutdown / reboot / firmware が重複していた。原因はテーマではなく rEFInd 側のエントリだった。
 
-- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。
-- Archパッケージ `refind 0.14.2-3` では、短い `showtools` が既定リストを前から上書きするだけで、残りの既定ツール（about / shutdown / reboot / firmware）が残る動作をQEMUで再現確認した。`showtools` の先頭12項を、必要な4項と未導入のファイル依存ツールで埋めると、shutdown / reboot / firmware / exit だけになることをQEMUで確認した。
+- `/EFI/BOOT/BOOTX64.EFI`（この機器では systemd-boot fallback）が自動検出され、未知OSアイコンとして5件目に出ていた。`dont_scan_files + D5F5BA1A-272A-4E38-83D5-C12F91017B44:/EFI/BOOT/BOOTX64.EFI` で除外した。`+` がないと rEFInd 既定の除外リストを上書きするため必要である。volume指定がないとUSBインストーラーなど他ボリュームの同パスまで隠れるため、ESPのPARTUUIDで限定している。
+- Archパッケージ `refind 0.14.2-3` では、短い `showtools` が既定リストを前から上書きするだけで、残りの既定ツール（about / shutdown / reboot / firmware）が残る動作をQEMUで再現確認した。`showtools` の先頭12項を、必要な4項と未導入のファイル依存ツールで埋めると、shutdown / reboot / firmware / exit だけになることをQEMUで確認した。実機側も2026-11-29 04:37 JSTにPARTUUID限定形式へ更新済みで、更新前は `/boot/EFI/refind/refind.conf.bak-20261129-043730` にある。
 - `scan_delay` は重複の原因ではなかった。実験のため一時無効化したが実機設定は元の `scan_delay 5` に戻している。
 
 QEMU再現では下段が shutdown / reboot / firmware / exit の4件だけになった。QEMUでは `/EFI/BOOT` から起動する関係で `/EFI/refind/refind_x64.efi` が5件目に出るが、これは実機ではrEFInd自身として除外される再現環境固有の差分である。fallback用の第2ディスクは `dont_scan_files` で隠れ、5件目が1件だけであることも確認した。この再現用の5件目をイメージから除くと、OS行はWindows + 3カーネルの4件となり、128pxアイコンのままパネル内に収まることを確認した。

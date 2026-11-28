@@ -24,7 +24,7 @@ ESP に **A1 テーマを適用済み**（2026-11-21）。適用前のファイ�
 - `refind.conf`: `include themes/MomoneChinoi-readable/theme.conf`
 - `themes/MomoneChinoi-readable/`: A1 背景とラベル入りアイコン
 - `vmlinuz-linux.png` / `vmlinuz-linux-lts.png` / `vmlinuz-linux-pf.png`: カーネル名入りに差し替え
-- `refind.conf`: fallback loader を `dont_scan_files + EFI/BOOT/BOOTX64.EFI` で除外し、`showtools` はArch版rEFIndの既定ツール残留を避ける12項形式に調整済み
+- `refind.conf`: fallback loader を `dont_scan_files + D5F5BA1A-272A-4E38-83D5-C12F91017B44:/EFI/BOOT/BOOTX64.EFI` で除外し、`showtools` はArch版rEFIndの既定ツール残留を避ける12項形式に調整済み
 
 ## ディレクトリ
 
